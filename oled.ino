@@ -2,40 +2,45 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 
-// Define the screen dimensions
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
+#define OLED_RESET -1
 
-// Declaration for an SSD1306 display connected to I2C (SDA, SCL pins)
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+#define SDA_PIN 21  // SDK on OLED = SDA on ESP32
+#define SCL_PIN 22  // SLC on OLED = SCL on ESP32
 
 void setup() {
   Serial.begin(115200);
+  Wire.begin(SDA_PIN, SCL_PIN);
 
-  // Initialize the OLED display using I2C address 0x3C
-  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
-    Serial.println(F("SSD1306 allocation failed"));
-    for(;;); // Loop forever if allocation fails
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println(F("OLED not found! Check connections."));
+    for (;;);
   }
 
-  // Clear the display buffer
   display.clearDisplay();
-
-  // Set text properties
-  display.setTextSize(2);
   display.setTextColor(SSD1306_WHITE);
 
-  // Set the cursor position (column 0, row 0)
-  display.setCursor(0, 0);
+  // ---- Line 1 ----
+  display.setTextSize(2);
+  display.setCursor((SCREEN_WIDTH - 7 * 12) / 2, 5); // Center "Welcome"
+  display.print("Welcome");
 
-  // Print the text
-  display.println(F("Hello,"));
-  display.println(F("World!"));
+  // ---- Line 2 ----
+  display.setTextSize(1);
+  display.setCursor((SCREEN_WIDTH - 2 * 6) / 2, 30); // Center "to"
+  display.print("to");
 
-  // Send the buffer content to the display hardware
-  display.display(); 
+  // ---- Line 3 ----
+  display.setTextSize(2);
+  display.setCursor((SCREEN_WIDTH - 11 * 12) / 2, 42); // Center "Surya-Setu"
+  display.print("Surya-Setu");
+
+  display.display();
 }
 
 void loop() {
-  // This part is empty because we only need to write to the screen once.
+  // Nothing here
 }
